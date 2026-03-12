@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0
+WORKDIR /src
+
+COPY SocialNetwork.sln ./
+COPY src/SocialNetwork.API/SocialNetwork.API.csproj src/SocialNetwork.API/
+COPY src/SocialNetwork.Application/SocialNetwork.Application.csproj src/SocialNetwork.Application/
+COPY src/SocialNetwork.Domain/SocialNetwork.Domain.csproj src/SocialNetwork.Domain/
+COPY src/SocialNetwork.Infrastructure/SocialNetwork.Infrastructure.csproj src/SocialNetwork.Infrastructure/
+
+RUN dotnet restore src/SocialNetwork.API/SocialNetwork.API.csproj
+
+COPY src ./src
+
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+
+CMD ["dotnet", "watch", "--project", "src/SocialNetwork.API/SocialNetwork.API.csproj", "run", "--urls", "http://0.0.0.0:8080"]

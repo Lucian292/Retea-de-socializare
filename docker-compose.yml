@@ -1,0 +1,117 @@
+services:
+  # ============================================================
+  # PostgreSQL
+  # ============================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: sn_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-socialnetwork}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_strong_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-socialnetwork}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sn_network
+
+  # ============================================================
+  # Redis
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: sn_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sn_network
+
+  # ============================================================
+  # Backend (ASP.NET Core)
+  # ============================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sn_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__DefaultConnection: ${ConnectionStrings__DefaultConnection:-Host=postgres;Port=5432;Database=socialnetwork;Username=postgres;Password=changeme_strong_password}
+      Redis__ConnectionString: ${Redis__ConnectionString:-redis:6379,abortConnect=false}
+      Jwt__Secret: ${Jwt__Secret}
+      Jwt__Issuer: ${Jwt__Issuer:-SocialNetwork}
+      Jwt__Audience: ${Jwt__Audience:-SocialNetworkApp}
+      Jwt__AccessTokenExpiryMinutes: ${Jwt__AccessTokenExpiryMinutes:-15}
+      Jwt__RefreshTokenExpiryDays: ${Jwt__RefreshTokenExpiryDays:-7}
+      Storage__Provider: ${Storage__Provider:-Local}
+      Storage__Local__BasePath: /app/uploads
+      Storage__Local__BaseUrl: ${BackendUrl:-http://localhost:5000}/uploads
+      Cors__AllowedOrigins: ${Cors__AllowedOrigins:-http://localhost:3000}
+      FrontendUrl: ${FrontendUrl:-http://localhost:3000}
+      Email__SmtpHost: ${Email__SmtpHost:-}
+      Email__SmtpPort: ${Email__SmtpPort:-587}
+      Email__SmtpUser: ${Email__SmtpUser:-}
+      Email__SmtpPassword: ${Email__SmtpPassword:-}
+      Email__FromAddress: ${Email__FromAddress:-noreply@example.com}
+      Email__FromName: ${Email__FromName:-SocialNetwork}
+    volumes:
+      - uploads_data:/app/uploads
+    ports:
+      - "5000:8080"
+    networks:
+      - sn_network
+
+  # ============================================================
+  # Frontend (Next.js)
+  # ============================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${BackendUrl:-http://localhost:5000}
+        NEXT_PUBLIC_SIGNALR_URL: ${BackendUrl:-http://localhost:5000}
+        NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-SocialNetwork}
+    container_name: sn_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: ${BackendUrl:-http://localhost:5000}
+      NEXT_PUBLIC_SIGNALR_URL: ${BackendUrl:-http://localhost:5000}
+      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-SocialNetwork}
+    ports:
+      - "3000:3000"
+    networks:
+      - sn_network
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:
+
+networks:
+  sn_network:
+    driver: bridge

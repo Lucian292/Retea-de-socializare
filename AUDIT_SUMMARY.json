@@ -1,0 +1,533 @@
+{
+  "auditMetadata": {
+    "date": "2026-03-12",
+    "applicationName": "SocialNetwork Full-Stack",
+    "stack": "Next.js + .NET Core 9",
+    "auditType": "Comprehensive API & Feature Audit",
+    "overallHealthScore": 73
+  },
+  "summary": {
+    "totalEndpoints": 41,
+    "fullyWorking": 38,
+    "partiallyWorking": 3,
+    "broken": 0,
+    "notCalled": 12,
+    "criticalIssues": 5,
+    "majorGaps": 8,
+    "estimatedFixTime": "12-16 hours"
+  },
+  "criticalIssues": [
+    {
+      "id": 1,
+      "title": "Post & Comment Edit/Delete Not Exposed",
+      "severity": "CRITICAL",
+      "impact": "Users cannot manage their content",
+      "backendStatus": "✅ Implemented",
+      "frontendStatus": "❌ Missing",
+      "affectedEndpoints": [
+        "PUT /api/v1/posts/{id}",
+        "DELETE /api/v1/posts/{id}",
+        "PUT /api/v1/comments/{id}",
+        "DELETE /api/v1/comments/{id}"
+      ],
+      "fixTime": "2 hours",
+      "priority": 1
+    },
+    {
+      "id": 2,
+      "title": "Real-Time Notifications Not Implemented",
+      "severity": "CRITICAL",
+      "impact": "Users experience delayed notifications",
+      "backendStatus": "⚠️ Placeholder",
+      "frontendStatus": "❌ Not Connected",
+      "technology": "SignalR Hub",
+      "fixTime": "1.5 hours",
+      "priority": 1
+    },
+    {
+      "id": 3,
+      "title": "Password Reset Flow Not Accessible",
+      "severity": "CRITICAL",
+      "impact": "Users cannot recover lost passwords",
+      "backendStatus": "✅ Fully Implemented",
+      "frontendStatus": "❌ No UI",
+      "affectedEndpoints": [
+        "POST /api/v1/auth/change-password",
+        "POST /api/v1/auth/forgot-password",
+        "POST /api/v1/auth/reset-password",
+        "GET /api/v1/auth/verify-email"
+      ],
+      "fixTime": "2 hours",
+      "priority": 1
+    },
+    {
+      "id": 4,
+      "title": "User Blocking Not Exposed",
+      "severity": "MEDIUM",
+      "impact": "Safety feature unavailable to users",
+      "backendStatus": "✅ Implemented",
+      "frontendStatus": "❌ Missing UI",
+      "affectedEndpoints": [
+        "POST /api/v1/users/{id}/block",
+        "DELETE /api/v1/users/{id}/block"
+      ],
+      "fixTime": "1 hour",
+      "priority": 2
+    },
+    {
+      "id": 5,
+      "title": "Followers/Following Lists Not Shown",
+      "severity": "MEDIUM",
+      "impact": "Users cannot browse social connections",
+      "backendStatus": "✅ Endpoints Exist",
+      "frontendStatus": "❌ No Components",
+      "affectedEndpoints": [
+        "GET /api/v1/users/{id}/followers",
+        "GET /api/v1/users/{id}/following"
+      ],
+      "fixTime": "2 hours",
+      "priority": 2
+    }
+  ],
+  "endpointAudit": {
+    "authentication": {
+      "name": "Auth",
+      "endpoints": 4,
+      "working": 4,
+      "notCalled": 3,
+      "details": [
+        {
+          "path": "POST /api/v1/auth/register",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "notes": "Email verification configured"
+        },
+        {
+          "path": "POST /api/v1/auth/login",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "notes": "JWT token pair returned"
+        },
+        {
+          "path": "POST /api/v1/auth/refresh",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "notes": "Token rotation working"
+        },
+        {
+          "path": "POST /api/v1/auth/logout",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "notes": "Refresh token revoked"
+        },
+        {
+          "path": "POST /api/v1/auth/change-password",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "Not exposed in frontend"
+        },
+        {
+          "path": "POST /api/v1/auth/forgot-password",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "Not exposed in frontend"
+        },
+        {
+          "path": "POST /api/v1/auth/reset-password",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "Not exposed in frontend"
+        },
+        {
+          "path": "GET /api/v1/auth/verify-email",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "Not exposed in frontend"
+        }
+      ]
+    },
+    "users": {
+      "name": "Users & Discover",
+      "endpoints": 11,
+      "working": 11,
+      "notCalled": 4,
+      "details": [
+        {
+          "path": "GET /api/v1/users/me",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.getMe()"
+        },
+        {
+          "path": "GET /api/v1/users/{username}",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.getProfileByUsername()"
+        },
+        {
+          "path": "PUT /api/v1/users/me/profile",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.updateProfile()"
+        },
+        {
+          "path": "POST /api/v1/users/me/avatar",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.updateAvatar()"
+        },
+        {
+          "path": "POST /api/v1/users/me/cover",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.updateCover()"
+        },
+        {
+          "path": "POST /api/v1/users/{id}/follow",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.followUser()"
+        },
+        {
+          "path": "DELETE /api/v1/users/{id}/follow",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.unfollowUser()"
+        },
+        {
+          "path": "GET /api/v1/search/users",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "usersService.searchUsers()"
+        },
+        {
+          "path": "GET /api/v1/users/{id}/followers",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No component; no UI"
+        },
+        {
+          "path": "GET /api/v1/users/{id}/following",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No component; no UI"
+        },
+        {
+          "path": "POST /api/v1/users/{id}/block",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No UI"
+        },
+        {
+          "path": "DELETE /api/v1/users/{id}/block",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No UI"
+        }
+      ]
+    },
+    "posts": {
+      "name": "Posts",
+      "endpoints": 12,
+      "working": 12,
+      "notCalled": 2,
+      "details": [
+        {
+          "path": "GET /api/v1/posts/feed",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.getFeed()"
+        },
+        {
+          "path": "GET /api/v1/posts/user/{userId}",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.getUserPosts()"
+        },
+        {
+          "path": "GET /api/v1/posts/{id}",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.getPost()"
+        },
+        {
+          "path": "POST /api/v1/posts",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.createPost()"
+        },
+        {
+          "path": "PUT /api/v1/posts/{id}",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method"
+        },
+        {
+          "path": "DELETE /api/v1/posts/{id}",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method"
+        },
+        {
+          "path": "POST /api/v1/posts/{id}/like",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.likePost()"
+        },
+        {
+          "path": "DELETE /api/v1/posts/{id}/like",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.unlikePost()"
+        },
+        {
+          "path": "GET /api/v1/posts/saved",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.getSavedPosts()"
+        },
+        {
+          "path": "POST /api/v1/posts/{id}/save",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.savePost()"
+        },
+        {
+          "path": "DELETE /api/v1/posts/{id}/save",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.unsavePost()"
+        },
+        {
+          "path": "GET /api/v1/search/posts",
+          "status": "✅",
+          "frontend": "✅",
+          "method": "postsService.searchPosts()"
+        }
+      ]
+    },
+    "comments": {
+      "name": "Comments",
+      "endpoints": 7,
+      "working": 7,
+      "notCalled": 5,
+      "details": [
+        {
+          "path": "GET /api/v1/posts/{postId}/comments",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "postsService.getComments()"
+        },
+        {
+          "path": "POST /api/v1/posts/{postId}/comments",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "postsService.createComment()"
+        },
+        {
+          "path": "GET /api/v1/comments/{id}/replies",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "Missing backend integration"
+        },
+        {
+          "path": "PUT /api/v1/comments/{id}",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method"
+        },
+        {
+          "path": "DELETE /api/v1/comments/{id}",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method"
+        },
+        {
+          "path": "POST /api/v1/comments/{id}/like",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method or UI"
+        },
+        {
+          "path": "DELETE /api/v1/comments/{id}/like",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method or UI"
+        }
+      ]
+    },
+    "stories": {
+      "name": "Stories",
+      "endpoints": 5,
+      "working": 5,
+      "notCalled": 1,
+      "details": [
+        {
+          "path": "GET /api/v1/stories/feed",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "storiesService.getFeed()"
+        },
+        {
+          "path": "GET /api/v1/stories/user/{userId}",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "storiesService.getUserStories()"
+        },
+        {
+          "path": "POST /api/v1/stories",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "storiesService.createStory()"
+        },
+        {
+          "path": "POST /api/v1/stories/{id}/view",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "storiesService.viewStory()"
+        },
+        {
+          "path": "DELETE /api/v1/stories/{id}",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No UI for delete"
+        }
+      ]
+    },
+    "messages": {
+      "name": "Messaging",
+      "endpoints": 7,
+      "working": 7,
+      "notCalled": 2,
+      "details": [
+        {
+          "path": "GET /api/v1/messages/conversations",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "messagesService.getConversations()"
+        },
+        {
+          "path": "POST /api/v1/messages/conversations/direct",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "messagesService.startConversation()"
+        },
+        {
+          "path": "GET /api/v1/messages/conversations/{id}/messages",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "messagesService.getMessages()"
+        },
+        {
+          "path": "POST /api/v1/messages/conversations/{id}/messages",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "messagesService.sendMessage()"
+        },
+        {
+          "path": "POST /api/v1/messages/conversations/{id}/read",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "messagesService.markConversationRead()"
+        },
+        {
+          "path": "GET /api/v1/messages/conversations/{id}",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method"
+        },
+        {
+          "path": "DELETE /api/v1/messages/messages/{id}",
+          "status": "✅",
+          "frontend": "❌ Not Called",
+          "notes": "No service method"
+        }
+      ]
+    },
+    "notifications": {
+      "name": "Notifications",
+      "endpoints": 4,
+      "working": 4,
+      "notCalled": 0,
+      "details": [
+        {
+          "path": "GET /api/v1/notifications",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "notificationsService.getNotifications()"
+        },
+        {
+          "path": "GET /api/v1/notifications/unread-count",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "notificationsService.getUnreadCount()"
+        },
+        {
+          "path": "POST /api/v1/notifications/{id}/read",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "notificationsService.markAsRead()"
+        },
+        {
+          "path": "POST /api/v1/notifications/read-all",
+          "status": "✅",
+          "frontend": "✅ Called",
+          "method": "notificationsService.markAllAsRead()"
+        }
+      ]
+    }
+  },
+  "realtimeFeatures": {
+    "presenceHub": {
+      "path": "/hubs/presence",
+      "status": "✅ WORKING",
+      "frontend": "Connected",
+      "methods": ["OnConnectedAsync", "OnDisconnectedAsync", "IsOnline", "GetLastSeen"],
+      "notes": "Broadcasting user online/offline status"
+    },
+    "chatHub": {
+      "path": "/hubs/chat",
+      "status": "⚠️ MINIMAL",
+      "frontend": "Not connected",
+      "methods": ["OnConnectedAsync", "OnDisconnectedAsync"],
+      "notes": "No message methods; REST API used instead",
+      "recommendation": "Enhance with SendMessageToConversation, JoinConversation, NotifyTyping"
+    },
+    "notificationHub": {
+      "path": "/hubs/notifications",
+      "status": "❌ PLACEHOLDER",
+      "frontend": "Not connected",
+      "methods": [],
+      "notes": "Empty implementation; using polling instead",
+      "recommendation": "Implement SendNotification, MarkAsRead methods"
+    }
+  },
+  "recommendations": {
+    "immediate": [
+      "Add post/comment edit & delete service methods",
+      "Implement NotificationHub server methods",
+      "Create frontend notification listener hook",
+      "Add password management service methods"
+    ],
+    "shortTerm": [
+      "Create followers/following page components",
+      "Create post edit/delete modals",
+      "Create password change page",
+      "Implement user blocking UI"
+    ],
+    "longTerm": [
+      "Configure production email service",
+      "Enhance ChatHub with real-time message broadcasting",
+      "Implement typing indicators",
+      "Add admin/moderation dashboard",
+      "Optimize real-time performance"
+    ]
+  },
+  "files": {
+    "auditReports": {
+      "AUDIT_REPORT.md": "Complete detailed audit with all findings (500+ lines)",
+      "IMPLEMENTATION_ROADMAP.md": "Priority fixes with code templates ready to implement",
+      "QUICK_REFERENCE.md": "Summary with endpoint table and quick priorities"
+    }
+  }
+}

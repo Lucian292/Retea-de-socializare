@@ -1,0 +1,48 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vs/
+.vscode/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# .NET build outputs
+**/bin/
+**/obj/
+*.user
+*.suo
+TestResults/
+**/TestResults/
+
+# Node and frontend outputs
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.turbo/
+
+# Uploads and logs
+uploads/
+backend/src/SocialNetwork.API/uploads/
+logs/
+**/logs/
+*.log
+
+# Docker local volumes
+postgres_data/
+redis_data/
+uploads_data/
+
+# Generic build outputs
+dist/
+publish/
